@@ -37,9 +37,11 @@ def run_hash(string):
     from xxhash import xxh32
     return int(xxh32(string).intdigest())
 
-def get_scenario_character_id(text_ko_original: str) -> tuple[list[tuple[str, str, str, str]], int]:
+def get_scenario_character_id(text_ko_original: str) -> tuple[list[tuple[str, str, str, str]], int, str | None]:
+    """Returns every character on the line, the speaker (or None) and the speaker's Korean script name."""
     result = []
     speaker = None
+    speaker_ko = None
     if len(scenario_character_name) == 0:
         path = Path("json/ScenarioCharacterNameExcelTable.json")
         loaded = json.load(open(path, "r", encoding="utf-8"))
@@ -131,8 +133,9 @@ def get_scenario_character_id(text_ko_original: str) -> tuple[list[tuple[str, st
         # check if there is text after the last semicolon; if so, this is the speaker
         if re.search(r"^\d+;([^;]+);([S_\d]+);.", original) is not None or na:
             speaker = obj
+            speaker_ko = name_ko
         result.append(obj)
-    return result, speaker
+    return result, speaker, speaker_ko
 
 
 def get_main_scenarios() -> list[dict]:

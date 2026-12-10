@@ -9,6 +9,13 @@ from story.story_utils import strip_st_line, get_story_event, make_categories, g
 from utils import get_bgm_file_info, music_file_name_to_title, get_background_file_name, signature_escape
 
 
+def episode_category_name(name: str, name_ko: str | None) -> str:
+    # The game calls Shiroko＊Terror "Shiroko" too; only the Korean script name (시로코 테러) tells them apart
+    if name == "Shiroko" and name_ko is not None and "테러" in name_ko:
+        return "Shiroko＊Terror"
+    return name
+
+
 def story_type_to_cat(story_type: StoryType):
     return {
         StoryType.RELATIONSHIP: "Relationship story episodes",
@@ -144,7 +151,7 @@ def parse_story(lines: list[dict], story_type: StoryType, character_name: str = 
         # There's also text like [log]Uphold the Kadenokouji name.[/log] which don't have a speaker
         text = re.sub(r"\[/?log]", "", text)
 
-        character_query_result, speaker = get_scenario_character_id(script)
+        character_query_result, speaker, speaker_ko = get_scenario_character_id(script)
 
         option_dict = {}
         if selection_group != 0:
@@ -215,7 +222,7 @@ def parse_story(lines: list[dict], story_type: StoryType, character_name: str = 
                 else:
                     name, nickname, spine, portrait, sequence = speaker
                 if name is not None and name != "":
-                    character_list[name] += 1
+                    character_list[episode_category_name(name, speaker_ko)] += 1
                 portrait_dict = {}
                 if spine is not None and spine != "":
                     # Ignore portrait here. Spine is almost always the better one to use.
