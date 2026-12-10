@@ -17,10 +17,22 @@ import json
 
 s = Site()
 
-ignoreList = json.loads(Page(s, "Module:BotIgnoreList/data.json").text)
-#Turn item into correct format if someone decided to use direct link instead of proper format
-for i in range(len(ignoreList)):
-    ignoreList[i] = unquote(ignoreList[i]).replace("_", " ").removeprefix("https://bluearchive.wiki/wiki/")
+
+@cache
+def get_ignore_list() -> list[str]:
+    text = Page(s, "Module:BotIgnoreList/data.json").text
+    if text.strip() == "":
+        return []
+    # Editors sometimes paste a page URL instead of the title; turn it into a title
+    return [unquote(entry).replace("_", " ").removeprefix("https://bluearchive.wiki/wiki/")
+            for entry in json.loads(text)]
+
+
+def is_ignored(title: str) -> bool:
+    for entry in get_ignore_list():
+        if title == entry or (entry.endswith("/*") and title.startswith(entry[:-1])):
+            return True
+    return False
 
 
 json_cache: dict[str | tuple[str, ...], Any] = {}
@@ -273,9 +285,9 @@ def save_page(page: Page | str, text: str, summary: str = "update page page"):
         page = Page(s, page)
     if page.text.strip() == text.strip():
         return
-    for entries in ignoreList:
-        if page.title() == entries or (entries.endswith("/*") and page.title().startswith(entries[:-1])):
-            return
+    if is_ignored(page.title()):
+        print(f"Skipping {page.title()}: listed in Module:BotIgnoreList/data.json")
+        return
     page.text = text
     page.save(summary=summary)
 
