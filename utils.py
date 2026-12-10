@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from pywikibot import Page, Site
 from pywikibot.pagegenerators import GeneratorFactory
@@ -15,6 +16,23 @@ import json
 
 
 s = Site()
+
+
+@cache
+def get_ignore_list() -> list[str]:
+    text = Page(s, "Module:BotIgnoreList/data.json").text
+    if text.strip() == "":
+        return []
+    # Editors sometimes paste a page URL instead of the title; turn it into a title
+    return [unquote(entry).replace("_", " ").removeprefix("https://bluearchive.wiki/wiki/")
+            for entry in json.loads(text)]
+
+
+def is_ignored(title: str) -> bool:
+    for entry in get_ignore_list():
+        if title == entry or (entry.endswith("/*") and title.startswith(entry[:-1])):
+            return True
+    return False
 
 
 json_cache: dict[str | tuple[str, ...], Any] = {}
@@ -266,6 +284,9 @@ def save_page(page: Page | str, text: str, summary: str = "update page page"):
     if isinstance(page, str):
         page = Page(s, page)
     if page.text.strip() == text.strip():
+        return
+    if is_ignored(page.title()):
+        print(f"Skipping {page.title()}: listed in Module:BotIgnoreList/data.json")
         return
     page.text = text
     page.save(summary=summary)
