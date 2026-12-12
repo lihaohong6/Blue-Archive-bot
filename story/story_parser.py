@@ -28,7 +28,8 @@ def story_type_to_cat(story_type: StoryType):
 
 zmc_regex = re.compile(r"#zmc;(instant|move);-?\d+,-?\d+;\d+(;\d+)?")
 st_regex = re.compile(r"#st;\[-?\d+,-?\d+];(serial|instant);\d+;")
-speaker_prefix_regex = re.compile(r"^\d+;([^;]+);[S_\d]+;")
+# Also seen: "[3;<Key>;17;", and "5;<Key>;" with the expression dropped
+speaker_prefix_regex = re.compile(r"^\[?\d+;([^;]+);([Ss_\d]+;)?")
 
 
 def strip_leaked_speaker_prefix(text: str, script: str) -> str:

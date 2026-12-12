@@ -52,10 +52,11 @@ def get_scenario_character_id(text_ko_original: str) -> tuple[list[tuple[str, st
     # search_text = re.search(r"^\d+;([^;a-zA-Z]+) ?([a-zA-Z]+)?;\d+;?", text_ko)
     for original in text_ko_original.split("\n"):
         # deal with cases such as 3;사키;S2_11
-        search_text = re.search(r"^\d+;([^;]+);([S_\d]+);?", original)
+        # the expression is sometimes lowercase, e.g. 3;체리노;s2_01
+        search_text = re.search(r"^\d+;([^;]+);([Ss_\d]+);?", original)
         if search_text is not None:
             name_ko = search_text.group(1)
-            expression_number = search_text.group(2)
+            expression_number = search_text.group(2).upper()
             na = False
         else:
             search_text = re.search(r"#na;([^\n#;]+)(;.+)?", original)
@@ -131,7 +132,7 @@ def get_scenario_character_id(text_ko_original: str) -> tuple[list[tuple[str, st
 
         obj = (name, nickname, spine, portrait, expression_number)
         # check if there is text after the last semicolon; if so, this is the speaker
-        if re.search(r"^\d+;([^;]+);([S_\d]+);.", original) is not None or na:
+        if re.search(r"^\d+;([^;]+);([Ss_\d]+);.", original) is not None or na:
             speaker = obj
             speaker_ko = name_ko
         result.append(obj)
