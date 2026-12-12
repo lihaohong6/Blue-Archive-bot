@@ -280,6 +280,10 @@ def find_template(w: WikiText, name: str) -> Template | None:
     return None
 
 
+# Edit summaries of bot runs start with this, so editors can tell bot edits from manual ones
+BOT_SUMMARY_PREFIX = "[[User:PetraMagna/bot|bot]]: "
+
+
 def save_page(page: Page | str, text: str, summary: str = "update page page"):
     if isinstance(page, str):
         page = Page(s, page)

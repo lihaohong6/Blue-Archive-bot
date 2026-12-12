@@ -10,7 +10,7 @@ from pywikibot.pagegenerators import GeneratorFactory
 from wikitextparser import Template, parse
 
 from story.log_utils import logger
-from utils import scenario_character_name, dev_name_to_canonical_name, load_json, load_json_list, s, find_template, \
+from utils import BOT_SUMMARY_PREFIX, scenario_character_name, dev_name_to_canonical_name, load_json, load_json_list, s, find_template, \
     save_page
 
 @cache
@@ -404,7 +404,7 @@ def nav_is_compact(nav: Template, existing_text: str) -> bool | None:
 
 def save_bot_page(page: Page | str, text: str, summary: str):
     """save_page, with the edit summary marked as a bot edit."""
-    save_page(page, text, summary=f"[[User:PetraMagna/bot|bot]]: {summary}")
+    save_page(page, text, summary=BOT_SUMMARY_PREFIX + summary)
 
 
 def save_story_page(page: Page, story: StoryInfo, summary: str):
