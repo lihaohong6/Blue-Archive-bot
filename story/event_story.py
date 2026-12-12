@@ -6,8 +6,9 @@ from pywikibot import Page
 from pywikibot.pagegenerators import GeneratorFactory
 
 from story.story_parser import make_story_text
-from story.story_utils import make_story_nav, NavArgs, StoryType, StoryInfo, make_story_list_nav, save_story_page
-from utils import load_json, s, save_page
+from story.story_utils import make_story_nav, NavArgs, StoryType, StoryInfo, make_story_list_nav, save_story_page, \
+    save_bot_page
+from utils import load_json, s
 
 
 @dataclass
@@ -117,7 +118,7 @@ def make_event_stories():
         root_page_text += "\n\n".join(
             f";[[{page}|{title}]]\n{summary}" for page, title, summary in story_titles)
         root_page_text += "<noinclude>[[Category:Event stories]]</noinclude>"
-        save_page(story_root_page, root_page_text, summary="batch create event story navigation page")
+        save_bot_page(story_root_page, root_page_text, summary="batch create event story navigation page")
 
 
 def make_valentine_stories():
@@ -136,7 +137,7 @@ def make_valentine_stories():
         save_story_page(page, story, summary="valentine character dating story page")
         story_list.append(f"* [[{page.title()}|{char_name}: {story.title}]]")
     # page = Page(s, "Happy Schale ♡ Valentine patrol/Dates")
-    # save_page(page, "\n".join(story_list), summary="valentine dating stories page")
+    # save_bot_page(page, "\n".join(story_list), summary="valentine dating stories page")
 
 
 def main():

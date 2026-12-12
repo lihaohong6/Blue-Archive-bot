@@ -402,6 +402,11 @@ def nav_is_compact(nav: Template, existing_text: str) -> bool | None:
     return all(not arg.string[1:2].isspace() for arg in existing.arguments)
 
 
+def save_bot_page(page: Page | str, text: str, summary: str):
+    """save_page, with the edit summary marked as a bot edit."""
+    save_page(page, text, summary=f"[[User:PetraMagna/bot|bot]]: {summary}")
+
+
 def save_story_page(page: Page, story: StoryInfo, summary: str):
     existing_text = page.text
     migrate_editor_nav_links(story.nav_top, existing_text)
@@ -415,7 +420,7 @@ def save_story_page(page: Page, story: StoryInfo, summary: str):
         story.nav_compact = compact
     # full_text is cached, so it must not have been rendered before the nav templates settled
     story.__dict__.pop("full_text", None)
-    save_page(page, story.full_text, summary=summary)
+    save_bot_page(page, story.full_text, summary=summary)
 
 
 def make_story_list_nav(stories: list[StoryInfo], page_prefix: str):

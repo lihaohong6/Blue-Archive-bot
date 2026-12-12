@@ -3,8 +3,9 @@ from itertools import groupby
 from pywikibot import Page
 
 from story.story_parser import make_story_text
-from story.story_utils import StoryType, make_story_list_nav, save_story_page
-from utils import load_json, s, save_page, get_localized_club_name
+from story.story_utils import StoryType, make_story_list_nav, save_story_page, \
+    save_bot_page
+from utils import load_json, s, get_localized_club_name
 
 
 def get_side_stories() -> dict[int, list[dict]]:
@@ -35,8 +36,8 @@ def make_side_stories():
             root_page_text.append(f";[[{page.title()}|{story.title}]]\n{story.summary}")
             group_story_page_text.append(f"# [[{page.title()}|{story.title}]]")
         root_page_text.append("{{ClubStoryBottom}}")
-        save_page(root_page, "\n".join(root_page_text), "Batch create club stories")
-    save_page(group_story_page, "\n".join(group_story_page_text), "Batch create club stories")
+        save_bot_page(root_page, "\n".join(root_page_text), "Batch create club stories")
+    save_bot_page(group_story_page, "\n".join(group_story_page_text), "Batch create club stories")
 
 
 def main():

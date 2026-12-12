@@ -5,8 +5,9 @@ from pywikibot import Page
 from pywikibot.pagegenerators import PreloadingGenerator
 
 from story.story_parser import make_story_text
-from story.story_utils import s, StoryType, StoryInfo, make_story_nav, NavArgs, save_story_page
-from utils import load_favor_schedule, get_character_table, save_page
+from story.story_utils import s, StoryType, StoryInfo, make_story_nav, NavArgs, save_story_page, \
+    save_bot_page
+from utils import load_favor_schedule, get_character_table
 
 
 @dataclass
@@ -95,7 +96,7 @@ def make_relationship_stories():
             page = title_to_page[page_title]
             save_story_page(page, story.story_info, "batch generate relationship story pages")
         page = title_to_page[char_stories.page]
-        save_page(page, char_stories.text, "batch generate relationship story pages")
+        save_bot_page(page, char_stories.text, "batch generate relationship story pages")
 
 
 def main():

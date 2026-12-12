@@ -6,7 +6,7 @@ from pywikibot.pagegenerators import PreloadingGenerator
 from story.story_parser import make_story_text
 from story.story_utils import s, get_main_scenarios, StoryType, NavArgs, make_story_nav, \
     StoryInfo, save_story_page
-from utils import save_page
+from story.story_utils import save_bot_page
 
 
 def make_main_story_text(event: dict) -> StoryInfo | None:
@@ -84,7 +84,7 @@ def generate_parent_page(all_episodes: EpisodeDict):
                 result.append(f";[[{story.page}|Episode {story.episode}: {story.story_info.title}]]")
                 result.append(story.story_info.summary)
         string = "\n".join(result)
-        save_page(page, string, "generate navigational page")
+        save_bot_page(page, string, "generate navigational page")
 
 
 def collect_episodes() -> tuple[EpisodeDict, dict[int, MainStory]]:
